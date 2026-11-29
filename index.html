@@ -242,6 +242,10 @@ body.night.awake #wrap{opacity:1}
     ['2028-05-05', 'Kurban Bayramı', 4, true]
   ];
 
+  // Sürüm: her güncellemede hem burası hem surum.txt bir artırılır.
+  // Sayfa 5 dk'da bir surum.txt'ye bakar, farklıysa kendini yeniler.
+  var SURUM = '3';
+
   var ONBELLEK = 'evekrani.hava.v1';
   var veri = null, veriZaman = 0, sonSaat = -1, sonDk = -1, sonGun = '', uyanikZaman = 0;
 
@@ -495,6 +499,22 @@ body.night.awake #wrap{opacity:1}
     guncellendi();
   }
 
+  // Yeni sürüm yayındaysa sayfayı (önbelleği atlayarak) yeniden yükle
+  function surumKontrol() {
+    if (DEMO || location.protocol === 'file:') return;
+    var x = new XMLHttpRequest();
+    x.open('GET', 'surum.txt?t=' + Date.now(), true);
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4 || x.status !== 200) return;
+      var yeni = (x.responseText || '').trim();
+      if (yeni && yeni !== SURUM && /^\d+$/.test(yeni)) {
+        var q = location.search.replace(/([?&])v=[^&]*&?/, '$1').replace(/[?&]$/, '');
+        location.replace(location.pathname + q + (q ? '&' : '?') + 'v=' + yeni);
+      }
+    };
+    try { x.send(); } catch (e) {}
+  }
+
   // ?demo=1 için sahte ama gerçekçi veri (yalnızca önizleme)
   function ornekVeri() {
     var s = new Date(); s.setHours(0, 0, 0, 0);
@@ -541,7 +561,8 @@ body.night.awake #wrap{opacity:1}
   yukle();
   setInterval(yukle, 15 * 60000);                                   // 15 dk'da bir hava
   setInterval(guncellendi, 60000);
-  setTimeout(function () { location.reload(); }, 6 * 3600000);      // 6 saatte bir tazelen
+  setInterval(surumKontrol, 5 * 60000);                             // 5 dk'da bir yeni sürüm var mı
+  setTimeout(function () { location.reload(); }, 6 * 3600000);      // yine de 6 saatte bir tazelen (bellek için)
 })();
 </script>
 </body>
