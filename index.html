@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Ev Ekranı">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Ev Ekranı</title>
+<style>
+/*
+  Ev ekranı — iPad mini 1 (iOS 9.3, Safari 9) için.
+  Kural: CSS değişkeni yok, grid yok, flex'in -webkit- karşılıkları da var.
+  Koyu zemin: LCD gece daha az parlasın diye.
+*/
+html,body{margin:0;padding:0;height:100%;background:#111214;color:#f1ede6}
+body{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-user-select:none;-webkit-tap-highlight-color:rgba(0,0,0,0);overflow:hidden}
+#wrap{position:absolute;top:0;left:0;right:0;bottom:0;padding:22px 34px 14px;box-sizing:border-box;
+  display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;
+  -webkit-transition:opacity 3s,-webkit-transform 3s;transition:opacity 3s,transform 3s}
+.row{display:-webkit-box;display:-webkit-flex;display:flex}
+.col{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column}
+.num{-webkit-font-feature-settings:"tnum";font-feature-settings:"tnum"}
+.muted{color:#8f8b84}
+.lbl{font-size:14px;color:#8f8b84;margin:0 0 10px;letter-spacing:.2px}
+.ic{display:block}
+
+/* Üst bölüm: saat + şimdiki hava */
+#top{-webkit-box-flex:1;-webkit-flex:1 1 auto;flex:1 1 auto;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+#clockbox{-webkit-box-flex:1.25;-webkit-flex:1.25 1 0;flex:1.25 1 0;padding-right:24px}
+#time{font-size:184px;font-weight:200;line-height:.92;letter-spacing:-5px;margin-left:-8px}
+#date{font-size:32px;font-weight:300;margin-top:14px}
+#sunline{font-size:17px;margin-top:16px}
+#sunline b{font-weight:400;color:#f1ede6}
+#cd{margin-top:30px;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+#cdnum{font-size:62px;font-weight:200;line-height:1;color:#f2b544;margin-right:16px;letter-spacing:-1px}
+#cdnum.kelime{font-size:40px;letter-spacing:0}
+#cdname{font-size:22px;font-weight:400}
+#cdsub{font-size:15px;margin-top:3px}
+#cdnext{font-size:13px;margin-top:10px;color:#6c6964}
+#now{-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;border-left:1px solid rgba(255,255,255,.12);padding-left:32px}
+#nowmain{-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+#nowmain .ic{width:116px;height:116px;margin-right:14px}
+#temp{font-size:104px;font-weight:200;line-height:1;letter-spacing:-3px}
+#desc{font-size:28px;font-weight:300;margin-top:8px}
+#hilo{font-size:19px;margin-top:6px}
+#details{margin-top:20px}
+#details div{margin-right:26px}
+#details span{display:block;font-size:13px;color:#8f8b84}
+#details strong{display:block;font-size:22px;font-weight:300;margin-top:2px}
+
+/* Alt bölüm: saatlik + günlük */
+#bottom{border-top:1px solid rgba(255,255,255,.12);padding-top:18px;margin-top:10px}
+#hours{-webkit-box-flex:1.25;-webkit-flex:1.25 1 0;flex:1.25 1 0;padding-right:24px}
+#hourlist{-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between}
+.h{text-align:center;width:16%}
+.h .t{font-size:16px;color:#8f8b84}
+.h .ic{width:46px;height:46px;margin:6px auto 4px}
+.h .v{font-size:25px;font-weight:300}
+.p{font-size:14px;color:#6fb4ff;height:18px;margin-top:2px}
+#days{-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;border-left:1px solid rgba(255,255,255,.12);padding-left:32px}
+.d{-webkit-box-align:center;-webkit-align-items:center;align-items:center;height:50px}
+.d .n{font-size:20px;font-weight:300;width:120px}
+.d .ic{width:38px;height:38px;margin-right:14px}
+.d .v{font-size:20px;font-weight:300;width:96px}
+.d .v i{font-style:normal;color:#8f8b84}
+.d .p{height:auto;margin:0}
+
+#foot{font-size:12px;color:#6c6964;margin-top:10px;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between}
+#status{color:#e0a35a}
+
+/* Gece: içerik kısılır, dokununca 1 dakika açılır */
+body.night #wrap{opacity:.32}
+body.night.awake #wrap{opacity:1}
+
+/* Dikey kullanım */
+@media (orientation:portrait){
+  #wrap{padding:22px 30px 12px}
+  #top,#bottom{-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;-webkit-box-align:stretch;-webkit-align-items:stretch;align-items:stretch}
+  #clockbox,#hours{padding-right:0}
+  #time{font-size:158px}
+  #date{margin-top:6px}
+  #sunline{margin-top:8px}
+  #cd{margin-top:16px}
+  #cdnum{font-size:52px}
+  #cdnext{margin-top:6px}
+  #nowmain .ic{width:96px;height:96px}
+  #temp{font-size:88px}
+  #desc{margin-top:4px}
+  #details{margin-top:10px}
+  #bottom{padding-top:12px;margin-top:12px}
+  #now,#days{border-left:0;padding-left:0;border-top:1px solid rgba(255,255,255,.12);padding-top:12px;margin-top:12px}
+  .h .ic{width:40px;height:40px}
+  .d{height:40px}
+  #now{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
+}
+</style>
+</head>
+<body>
+
+<!-- İkonlar (SVG sembolleri; eski Safari için xlink:href kullanılıyor) -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-sun" viewBox="0 0 64 64">
+    <circle cx="32" cy="32" r="11" fill="#f2b544"/>
+    <g stroke="#f2b544" stroke-width="4" stroke-linecap="round">
+      <line x1="32" y1="8" x2="32" y2="15"/><line x1="32" y1="49" x2="32" y2="56"/>
+      <line x1="8" y1="32" x2="15" y2="32"/><line x1="49" y1="32" x2="56" y2="32"/>
+      <line x1="15" y1="15" x2="20" y2="20"/><line x1="44" y1="44" x2="49" y2="49"/>
+      <line x1="44" y1="20" x2="49" y2="15"/><line x1="15" y1="49" x2="20" y2="44"/>
+    </g>
+  </symbol>
+  <symbol id="i-moon" viewBox="0 0 64 64">
+    <path d="M38 11a22 22 0 1 0 16 31a17 17 0 0 1-16-31z" fill="#e6dfcf"/>
+  </symbol>
+  <symbol id="i-cloud" viewBox="0 0 64 64">
+    <g fill="#cfd3d8"><circle cx="22" cy="38" r="9"/><circle cx="34" cy="31" r="13"/><circle cx="46" cy="38" r="9"/><rect x="22" y="38" width="24" height="9"/></g>
+  </symbol>
+  <symbol id="i-overcast" viewBox="0 0 64 64">
+    <g fill="#8d939b"><circle cx="30" cy="27" r="9"/><circle cx="40" cy="22" r="10"/><circle cx="49" cy="28" r="7"/><rect x="30" y="27" width="19" height="8"/></g>
+    <g fill="#c3c8ce"><circle cx="20" cy="40" r="9"/><circle cx="31" cy="34" r="12"/><circle cx="43" cy="40" r="8"/><rect x="20" y="40" width="23" height="9"/></g>
+  </symbol>
+  <symbol id="i-partday" viewBox="0 0 64 64">
+    <circle cx="24" cy="24" r="9" fill="#f2b544"/>
+    <g stroke="#f2b544" stroke-width="3.5" stroke-linecap="round">
+      <line x1="24" y1="6" x2="24" y2="10"/><line x1="6" y1="24" x2="10" y2="24"/>
+      <line x1="11" y1="11" x2="14" y2="14"/><line x1="37" y1="11" x2="34" y2="14"/><line x1="11" y1="37" x2="14" y2="34"/>
+    </g>
+    <g fill="#cfd3d8"><circle cx="26" cy="42" r="8"/><circle cx="37" cy="36" r="12"/><circle cx="48" cy="42" r="8"/><rect x="26" y="42" width="22" height="8"/></g>
+  </symbol>
+  <symbol id="i-partnight" viewBox="0 0 64 64">
+    <path d="M26 7a17 17 0 1 0 13 24a13 13 0 0 1-13-24z" fill="#e6dfcf"/>
+    <g fill="#cfd3d8"><circle cx="26" cy="42" r="8"/><circle cx="37" cy="36" r="12"/><circle cx="48" cy="42" r="8"/><rect x="26" y="42" width="22" height="8"/></g>
+  </symbol>
+  <symbol id="i-rain" viewBox="0 0 64 64">
+    <g fill="#b9bfc6"><circle cx="22" cy="30" r="9"/><circle cx="34" cy="23" r="13"/><circle cx="46" cy="30" r="9"/><rect x="22" y="30" width="24" height="9"/></g>
+    <g stroke="#6fb4ff" stroke-width="3.5" stroke-linecap="round"><line x1="24" y1="46" x2="21" y2="55"/><line x1="34" y1="46" x2="31" y2="55"/><line x1="44" y1="46" x2="41" y2="55"/></g>
+  </symbol>
+  <symbol id="i-snow" viewBox="0 0 64 64">
+    <g fill="#c9ced4"><circle cx="22" cy="30" r="9"/><circle cx="34" cy="23" r="13"/><circle cx="46" cy="30" r="9"/><rect x="22" y="30" width="24" height="9"/></g>
+    <g fill="#ffffff"><circle cx="23" cy="49" r="3"/><circle cx="34" cy="54" r="3"/><circle cx="45" cy="49" r="3"/></g>
+  </symbol>
+  <symbol id="i-storm" viewBox="0 0 64 64">
+    <g fill="#9aa1a9"><circle cx="22" cy="28" r="9"/><circle cx="34" cy="21" r="13"/><circle cx="46" cy="28" r="9"/><rect x="22" y="28" width="24" height="9"/></g>
+    <polygon points="35,38 26,51 33,51 29,62 42,46 35,46 39,38" fill="#f2d04a"/>
+  </symbol>
+  <symbol id="i-fog" viewBox="0 0 64 64">
+    <g stroke="#b9bdc3" stroke-width="4" stroke-linecap="round"><line x1="14" y1="24" x2="44" y2="24"/><line x1="20" y1="33" x2="52" y2="33"/><line x1="12" y1="42" x2="46" y2="42"/><line x1="22" y1="51" x2="50" y2="51"/></g>
+  </symbol>
+</svg>
+
+<div id="wrap">
+  <div id="top" class="row">
+    <div id="clockbox" class="col">
+      <div id="time" class="num">--:--</div>
+      <div id="date">&nbsp;</div>
+      <div id="sunline" class="muted">&nbsp;</div>
+      <div id="cd" class="row">
+        <div id="cdnum" class="num"></div>
+        <div class="col"><div id="cdname"></div><div id="cdsub" class="muted"></div></div>
+      </div>
+      <div id="cdnext"></div>
+    </div>
+    <div id="now" class="col">
+      <div id="nowmain" class="row"><span id="nowicon"></span><div id="temp" class="num">--°</div></div>
+      <div id="desc">Hava durumu yükleniyor…</div>
+      <div id="hilo" class="muted">&nbsp;</div>
+      <div id="details" class="row"></div>
+    </div>
+  </div>
+  <div id="bottom" class="row">
+    <div id="hours" class="col">
+      <p class="lbl">Önümüzdeki saatler</p>
+      <div id="hourlist" class="row"></div>
+    </div>
+    <div id="days" class="col">
+      <p class="lbl">Sonraki günler</p>
+      <div id="daylist"></div>
+    </div>
+  </div>
+  <div id="foot" class="row">
+    <span id="updated">&nbsp;</span>
+    <span id="status"></span>
+  </div>
+</div>
+
+<script>
+/* ES5 — iOS 9 Safari'de çalışsın diye let/const, ok fonksiyonu, fetch yok. */
+(function () {
+  var AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  var GUNLER = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+
+  // Adres satırından ayar: ?lat=41.04&lon=29.00&sehir=Kadıköy&gece=23-7&demo=1
+  var Q = {};
+  location.search.replace(/^\?/, '').split('&').forEach(function (kv) {
+    if (!kv) return;
+    var i = kv.indexOf('=');
+    var k = i < 0 ? kv : kv.slice(0, i);
+    var v = i < 0 ? '' : kv.slice(i + 1);
+    try { Q[k] = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (e) { Q[k] = v; }
+  });
+  function sayi(v, d) { var n = parseFloat(v); return isNaN(n) ? d : n; }
+  var LAT = sayi(Q.lat, 41.0082);
+  var LON = sayi(Q.lon, 28.9784);
+  var SEHIR = Q.sehir || 'İstanbul';
+  var DEMO = Q.demo === '1';
+  var GECE_BAS = 23, GECE_BIT = 7;
+  if (Q.gece && /^\d{1,2}-\d{1,2}$/.test(Q.gece)) {
+    GECE_BAS = parseInt(Q.gece.split('-')[0], 10);
+    GECE_BIT = parseInt(Q.gece.split('-')[1], 10);
+  }
+
+  // ---------- Özel günler (geri sayım) ----------
+  // Her yıl aynı gün: [ay, gün, ad]
+  var SABIT_GUNLER = [
+    [1, 1, 'Yılbaşı'],
+    [2, 14, 'Sevgililer Günü'],
+    [4, 23, 'Ulusal Egemenlik ve Çocuk Bayramı'],
+    [5, 1, 'Emek ve Dayanışma Günü'],
+    [5, 19, 'Gençlik ve Spor Bayramı'],
+    [7, 15, 'Demokrasi ve Millî Birlik Günü'],
+    [8, 30, 'Zafer Bayramı'],
+    [10, 29, 'Cumhuriyet Bayramı']
+  ];
+  // Kişisel günler (doğum günü, yıldönümü…): [ay, gün, ad]  örn. [3, 14, 'Annemin doğum günü']
+  var KISISEL_GUNLER = [
+  ];
+  // Tarihi her yıl değişen bayramlar: ['YYYY-AA-GG' (1. gün), ad, kaç gün, tahmini mi]
+  // 2027: Diyanet takvimi. 2028: Diyanet takvimi yayımlanınca kontrol edilecek.
+  var BAYRAMLAR = [
+    ['2027-03-09', 'Ramazan Bayramı', 3, false],
+    ['2027-05-16', 'Kurban Bayramı', 4, false],
+    ['2028-02-27', 'Ramazan Bayramı', 3, true],
+    ['2028-05-05', 'Kurban Bayramı', 4, true]
+  ];
+
+  var ONBELLEK = 'evekrani.hava.v1';
+  var veri = null, veriZaman = 0, sonSaat = -1, sonDk = -1, sonGun = '', uyanikZaman = 0;
+
+  function $(id) { return document.getElementById(id); }
+  function iki(n) { return n < 10 ? '0' + n : '' + n; }
+  function yuvarla(x) { var r = Math.round(x); return r === 0 ? 0 : r; } // -0 göstermesin
+  function ikon(ad) {
+    return '<svg class="ic" viewBox="0 0 64 64"><use xlink:href="#i-' + ad + '"></use></svg>';
+  }
+
+  // WMO hava kodu → ikon + Türkçe açıklama
+  function kodBilgi(kod, gunduz) {
+    var g = gunduz !== 0;
+    if (kod === 0) return [g ? 'sun' : 'moon', 'Açık'];
+    if (kod === 1) return [g ? 'sun' : 'moon', 'Çoğunlukla açık'];
+    if (kod === 2) return [g ? 'partday' : 'partnight', 'Parçalı bulutlu'];
+    if (kod === 3) return ['overcast', 'Kapalı'];
+    if (kod === 45) return ['fog', 'Sisli'];
+    if (kod === 48) return ['fog', 'Kırağılı sis'];
+    if (kod === 51) return ['rain', 'Hafif çisenti'];
+    if (kod === 53) return ['rain', 'Çisenti'];
+    if (kod === 55) return ['rain', 'Yoğun çisenti'];
+    if (kod === 56 || kod === 57) return ['rain', 'Dondurucu çisenti'];
+    if (kod === 61) return ['rain', 'Hafif yağmur'];
+    if (kod === 63) return ['rain', 'Yağmurlu'];
+    if (kod === 65) return ['rain', 'Kuvvetli yağmur'];
+    if (kod === 66 || kod === 67) return ['rain', 'Dondurucu yağmur'];
+    if (kod === 71) return ['snow', 'Hafif kar'];
+    if (kod === 73) return ['snow', 'Karlı'];
+    if (kod === 75) return ['snow', 'Yoğun kar'];
+    if (kod === 77) return ['snow', 'Kar taneleri'];
+    if (kod === 80) return ['rain', 'Hafif sağanak'];
+    if (kod === 81) return ['rain', 'Sağanak'];
+    if (kod === 82) return ['rain', 'Şiddetli sağanak'];
+    if (kod === 85) return ['snow', 'Kar sağanağı'];
+    if (kod === 86) return ['snow', 'Yoğun kar sağanağı'];
+    if (kod === 95) return ['storm', 'Gök gürültülü fırtına'];
+    if (kod === 96 || kod === 99) return ['storm', 'Dolulu fırtına'];
+    return ['cloud', '—'];
+  }
+
+  function yagis(p) { return (p && p >= 10) ? '%' + p : ''; }
+  function saatKisim(s) { return s ? s.substr(11, 5) : '--:--'; }
+  function tarihAnahtar(d) { return d.getFullYear() + '-' + iki(d.getMonth() + 1) + '-' + iki(d.getDate()); }
+
+  // ---------- Saat ----------
+  function tik() {
+    var d = new Date();
+    var s = d.getHours(), m = d.getMinutes();
+    if (m !== sonDk) {
+      sonDk = m;
+      $('time').innerHTML = iki(s) + ':' + iki(m);
+      $('date').innerHTML = d.getDate() + ' ' + AYLAR[d.getMonth()] + ' ' + GUNLER[d.getDay()];
+      geceKontrol(s);
+      if (m % 10 === 0) kaydir();
+      if (tarihAnahtar(d) !== sonGun) { sonGun = tarihAnahtar(d); geriSayim(); }
+    }
+    if (s !== sonSaat) {
+      sonSaat = s;
+      if (veri) ciz(veri); // saatlik şerit kaysın
+    }
+    if (uyanikZaman && Date.now() > uyanikZaman) {
+      uyanikZaman = 0;
+      document.body.className = document.body.className.replace(/\s*awake/g, '');
+    }
+  }
+
+  function geceKontrol(s) {
+    var gece = GECE_BAS > GECE_BIT ? (s >= GECE_BAS || s < GECE_BIT) : (s >= GECE_BAS && s < GECE_BIT);
+    var c = document.body.className.replace(/\s*night/g, '');
+    document.body.className = gece ? c + ' night' : c;
+  }
+
+  // ---------- Geri sayım ----------
+  function nPazar(y, ay, n) { // ayın n. pazarı
+    var ilk = (7 - new Date(y, ay - 1, 1).getDay()) % 7 + 1;
+    return new Date(y, ay - 1, ilk + (n - 1) * 7);
+  }
+  function tarihYaz(d) { return d.getDate() + ' ' + AYLAR[d.getMonth()] + ' ' + GUNLER[d.getDay()]; }
+
+  function ozelGunler(y) {
+    var l = [];
+    [y, y + 1].forEach(function (yy) {
+      SABIT_GUNLER.concat(KISISEL_GUNLER).forEach(function (s) {
+        l.push({ ad: s[2], t: new Date(yy, s[0] - 1, s[1]), uzunluk: 1 });
+      });
+      l.push({ ad: 'Anneler Günü', t: nPazar(yy, 5, 2), uzunluk: 1 });
+      l.push({ ad: 'Babalar Günü', t: nPazar(yy, 6, 3), uzunluk: 1 });
+    });
+    BAYRAMLAR.forEach(function (b) {
+      var p = b[0].split('-');
+      l.push({ ad: b[1], t: new Date(+p[0], +p[1] - 1, +p[2]), uzunluk: b[2], tahmini: b[3] });
+    });
+    return l;
+  }
+
+  function geriSayim() {
+    var simdi = new Date();
+    var bugun = new Date(simdi.getFullYear(), simdi.getMonth(), simdi.getDate());
+    var aday = [];
+    ozelGunler(bugun.getFullYear()).forEach(function (e) {
+      e.fark = Math.round((e.t.getTime() - bugun.getTime()) / 86400000);
+      if (e.fark + e.uzunluk - 1 >= 0) aday.push(e); // devam eden bayram da sayılır
+    });
+    aday.sort(function (a, b) { return a.fark - b.fark; });
+    if (!aday.length) { $('cd').style.display = 'none'; return; }
+
+    var e = aday[0], num = $('cdnum');
+    var not = e.tahmini ? ' · tahmini' : '';
+    num.className = 'num';
+    if (e.fark <= 0) {
+      num.className = 'num kelime';
+      num.innerHTML = 'Bugün';
+      $('cdname').innerHTML = e.ad + (e.uzunluk > 1 ? ' · ' + (1 - e.fark) + '. gün' : '');
+      $('cdsub').innerHTML = tarihYaz(bugun);
+    } else if (e.fark === 1) {
+      num.className = 'num kelime';
+      num.innerHTML = 'Yarın';
+      $('cdname').innerHTML = e.ad;
+      $('cdsub').innerHTML = tarihYaz(e.t) + not;
+    } else {
+      num.innerHTML = e.fark;
+      $('cdname').innerHTML = e.ad;
+      $('cdsub').innerHTML = 'gün kaldı · ' + tarihYaz(e.t) + not;
+    }
+    var s = aday[1];
+    $('cdnext').innerHTML = s ? 'Sonra: ' + s.ad + ' · ' + (s.fark === 1 ? 'yarın' : s.fark + ' gün') : '';
+  }
+
+  // Ekranda iz kalmasın diye içerik ara ara birkaç piksel kayar
+  function kaydir() {
+    var x = Math.round(Math.random() * 12 - 6), y = Math.round(Math.random() * 8 - 4);
+    var t = 'translate(' + x + 'px,' + y + 'px)';
+    $('wrap').style.webkitTransform = t;
+    $('wrap').style.transform = t;
+  }
+
+  // ---------- Hava durumu ----------
+  function adres() {
+    var proto = location.protocol === 'http:' ? 'http:' : 'https:';
+    return proto + '//api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
+      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day' +
+      '&hourly=temperature_2m,weather_code,precipitation_probability,is_day' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset' +
+      '&timezone=auto&forecast_days=4';
+  }
+
+  function yukle() {
+    if (DEMO) { veri = ornekVeri(); veriZaman = Date.now(); ciz(veri); durum(''); return; }
+    var x = new XMLHttpRequest();
+    var bitti = false;
+    x.open('GET', adres(), true);
+    x.timeout = 20000;
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4 || bitti) return;
+      bitti = true;
+      if (x.status === 200) {
+        try {
+          var d = JSON.parse(x.responseText);
+          if (!d.current || !d.hourly || !d.daily) throw new Error('eksik');
+          veri = d; veriZaman = Date.now();
+          try { localStorage.setItem(ONBELLEK, JSON.stringify({ t: veriZaman, d: d })); } catch (e) {}
+          ciz(d); durum('');
+        } catch (e) { durum('Hava verisi okunamadı'); }
+      } else if (x.status === 0) {
+        durum('Sunucuya bağlanılamadı — internet ya da sertifika sorunu');
+      } else {
+        durum('Hava durumu alınamadı (hata ' + x.status + ')');
+      }
+    };
+    x.ontimeout = function () { if (!bitti) { bitti = true; durum('Hava durumu zaman aşımına uğradı'); } };
+    try { x.send(); } catch (e) { durum('İstek gönderilemedi'); }
+  }
+
+  function durum(m) {
+    $('status').innerHTML = m;
+    guncellendi();
+  }
+
+  function guncellendi() {
+    if (!veriZaman) { $('updated').innerHTML = SEHIR + ' · Hava verisi: Open-Meteo.com'; return; }
+    var d = new Date(veriZaman);
+    var fark = Math.round((Date.now() - veriZaman) / 60000);
+    var eski = fark >= 60 ? ' (' + (fark >= 120 ? Math.floor(fark / 60) + ' saat' : fark + ' dk') + ' önce)' : '';
+    $('updated').innerHTML = SEHIR + ' · Güncellendi ' + iki(d.getHours()) + ':' + iki(d.getMinutes()) + eski +
+      ' · Hava verisi: Open-Meteo.com' + (DEMO ? ' · ÖRNEK VERİ' : '');
+  }
+
+  function ciz(d) {
+    var c = d.current, h = d.hourly, g = d.daily;
+    var simdi = new Date();
+    var bugun = tarihAnahtar(simdi);
+
+    // Şimdi
+    var kb = kodBilgi(c.weather_code, c.is_day);
+    $('nowicon').innerHTML = ikon(kb[0]);
+    $('temp').innerHTML = yuvarla(c.temperature_2m) + '°';
+    $('desc').innerHTML = kb[1];
+
+    // Bugün
+    var bi = g.time.indexOf(bugun);
+    if (bi < 0) bi = 0;
+    $('hilo').innerHTML = 'Bugün en yüksek ' + yuvarla(g.temperature_2m_max[bi]) + '° · en düşük ' + yuvarla(g.temperature_2m_min[bi]) + '°';
+    var yp = g.precipitation_probability_max ? g.precipitation_probability_max[bi] : null;
+    $('details').innerHTML =
+      '<div><span>Hissedilen</span><strong class="num">' + yuvarla(c.apparent_temperature) + '°</strong></div>' +
+      '<div><span>Nem</span><strong class="num">%' + yuvarla(c.relative_humidity_2m) + '</strong></div>' +
+      '<div><span>Rüzgâr</span><strong class="num">' + yuvarla(c.wind_speed_10m) + ' km/sa</strong></div>' +
+      (yp !== null && yp !== undefined ? '<div><span>Yağış ihtimali</span><strong class="num">%' + yp + '</strong></div>' : '');
+    $('sunline').innerHTML = 'Gün doğumu <b class="num">' + saatKisim(g.sunrise[bi]) + '</b> &nbsp;·&nbsp; Gün batımı <b class="num">' + saatKisim(g.sunset[bi]) + '</b>';
+
+    // Önümüzdeki saatler: şimdiki saatten sonra 3'er saat arayla 6 adım
+    var anahtar = bugun + 'T' + iki(simdi.getHours()) + ':00';
+    var hi = h.time.indexOf(anahtar);
+    if (hi < 0) hi = 0;
+    var html = '';
+    for (var k = 0; k < 6; k++) {
+      var j = hi + 1 + k * 3;
+      if (j >= h.time.length) break;
+      var hk = kodBilgi(h.weather_code[j], h.is_day ? h.is_day[j] : 1);
+      html += '<div class="h"><div class="t num">' + saatKisim(h.time[j]) + '</div>' + ikon(hk[0]) +
+        '<div class="v num">' + yuvarla(h.temperature_2m[j]) + '°</div>' +
+        '<div class="p num">' + yagis(h.precipitation_probability ? h.precipitation_probability[j] : 0) + '</div></div>';
+    }
+    $('hourlist').innerHTML = html;
+
+    // Sonraki 3 gün
+    html = '';
+    for (var n = bi + 1; n <= bi + 3 && n < g.time.length; n++) {
+      var p = g.time[n].split('-');
+      var gunAdi = n === bi + 1 ? 'Yarın' : GUNLER[new Date(+p[0], +p[1] - 1, +p[2]).getDay()];
+      var gk = kodBilgi(g.weather_code[n], 1);
+      html += '<div class="d row"><div class="n">' + gunAdi + '</div>' + ikon(gk[0]) +
+        '<div class="v num">' + yuvarla(g.temperature_2m_max[n]) + '° <i>' + yuvarla(g.temperature_2m_min[n]) + '°</i></div>' +
+        '<div class="p num">' + yagis(g.precipitation_probability_max ? g.precipitation_probability_max[n] : 0) + '</div></div>';
+    }
+    $('daylist').innerHTML = html;
+    guncellendi();
+  }
+
+  // ?demo=1 için sahte ama gerçekçi veri (yalnızca önizleme)
+  function ornekVeri() {
+    var s = new Date(); s.setHours(0, 0, 0, 0);
+    var h = { time: [], temperature_2m: [], weather_code: [], precipitation_probability: [], is_day: [] };
+    var kodlar = [0, 1, 2, 2, 3, 61, 63, 2, 1, 0, 3, 80];
+    for (var i = 0; i < 96; i++) {
+      var d = new Date(s.getTime() + i * 3600000);
+      var saat = d.getHours();
+      h.time.push(tarihAnahtar(d) + 'T' + iki(saat) + ':00');
+      h.temperature_2m.push(11 + 5 * Math.sin((saat - 9) / 24 * 2 * Math.PI) + (i > 48 ? -2 : 0));
+      h.weather_code.push(kodlar[Math.floor(i / 8) % kodlar.length]);
+      h.precipitation_probability.push([0, 5, 10, 20, 40, 70, 60, 20, 10, 0, 30, 55][Math.floor(i / 8) % 12]);
+      h.is_day.push(saat >= 7 && saat < 17 ? 1 : 0);
+    }
+    var g = { time: [], weather_code: [2, 63, 3, 0], temperature_2m_max: [16, 13, 12, 15], temperature_2m_min: [9, 8, 7, 8],
+      precipitation_probability_max: [20, 75, 30, 5], sunrise: [], sunset: [] };
+    for (var n = 0; n < 4; n++) {
+      var k = tarihAnahtar(new Date(s.getTime() + n * 86400000 + 3600000));
+      g.time.push(k); g.sunrise.push(k + 'T07:18'); g.sunset.push(k + 'T16:38');
+    }
+    return { current: { temperature_2m: 14.2, apparent_temperature: 12.6, relative_humidity_2m: 68, weather_code: 2, wind_speed_10m: 14, is_day: 1 },
+      hourly: h, daily: g };
+  }
+
+  // ---------- Başlangıç ----------
+  try {
+    var o = JSON.parse(localStorage.getItem(ONBELLEK) || 'null');
+    if (o && o.d && !DEMO) { veri = o.d; veriZaman = o.t; ciz(veri); }
+  } catch (e) {}
+
+  // Dokununca: gece ise 1 dk aydınlat; veri 5 dk'dan eskiyse yenile
+  document.addEventListener('touchstart', function () {
+    if (/night/.test(document.body.className)) {
+      uyanikZaman = Date.now() + 60000;
+      if (!/awake/.test(document.body.className)) document.body.className += ' awake';
+    }
+    if (Date.now() - veriZaman > 5 * 60000) yukle();
+  }, false);
+  document.addEventListener('touchmove', function (e) { e.preventDefault(); }, false);
+
+  tik();
+  setInterval(tik, 1000);
+  yukle();
+  setInterval(yukle, 15 * 60000);                                   // 15 dk'da bir hava
+  setInterval(guncellendi, 60000);
+  setTimeout(function () { location.reload(); }, 6 * 3600000);      // 6 saatte bir tazelen
+})();
+</script>
+</body>
+</html>
