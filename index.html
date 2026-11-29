@@ -40,15 +40,20 @@ body{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;-webk
 #cdsub{font-size:15px;margin-top:3px}
 #cdnext{font-size:13px;margin-top:10px;color:#6c6964}
 #now{-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;border-left:1px solid rgba(255,255,255,.12);padding-left:32px}
-#nowmain{-webkit-box-align:center;-webkit-align-items:center;align-items:center}
-#nowmain .ic{width:116px;height:116px;margin-right:14px}
-#temp{font-size:104px;font-weight:200;line-height:1;letter-spacing:-3px}
-#desc{font-size:28px;font-weight:300;margin-top:8px}
-#hilo{font-size:19px;margin-top:6px}
-#details{margin-top:20px}
-#details div{margin-right:26px}
+/* Sıcaklık ve hissedilen yan yana, aynı boyda */
+.tbox{margin-right:30px}
+.tbox span{display:block;font-size:15px;color:#8f8b84;margin-bottom:2px}
+.tbox strong{display:block;font-size:96px;font-weight:200;line-height:1;letter-spacing:-3px}
+#cond{-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-top:12px}
+#cond .ic{width:58px;height:58px;margin-right:10px}
+#desc{font-size:28px;font-weight:300}
+#hilo{font-size:19px;margin-top:4px}
+#details{margin-top:18px;-webkit-box-align:start;-webkit-align-items:flex-start;align-items:flex-start}
+#details > div{margin-right:28px}
 #details span{display:block;font-size:13px;color:#8f8b84}
 #details strong{display:block;font-size:22px;font-weight:300;margin-top:2px}
+#details em{display:block;font-style:normal;font-size:13px;color:#8f8b84;margin-top:2px}
+.wd{width:20px;height:20px;vertical-align:-2px;margin-right:4px}
 
 /* Alt bölüm: saatlik + günlük */
 #bottom{border-top:1px solid rgba(255,255,255,.12);padding-top:18px;margin-top:10px}
@@ -85,9 +90,9 @@ body.night.awake #wrap{opacity:1}
   #cd{margin-top:16px}
   #cdnum{font-size:52px}
   #cdnext{margin-top:6px}
-  #nowmain .ic{width:96px;height:96px}
-  #temp{font-size:88px}
-  #desc{margin-top:4px}
+  .tbox strong{font-size:84px}
+  #cond{margin-top:6px}
+  #cond .ic{width:48px;height:48px}
   #details{margin-top:10px}
   #bottom{padding-top:12px;margin-top:12px}
   #now,#days{border-left:0;padding-left:0;border-top:1px solid rgba(255,255,255,.12);padding-top:12px;margin-top:12px}
@@ -162,8 +167,11 @@ body.night.awake #wrap{opacity:1}
       <div id="cdnext"></div>
     </div>
     <div id="now" class="col">
-      <div id="nowmain" class="row"><span id="nowicon"></span><div id="temp" class="num">--°</div></div>
-      <div id="desc">Hava durumu yükleniyor…</div>
+      <div id="temps" class="row">
+        <div class="tbox"><span>Şimdi</span><strong id="temp" class="num">--°</strong></div>
+        <div class="tbox"><span>Hissedilen</span><strong id="feels" class="num">--°</strong></div>
+      </div>
+      <div id="cond" class="row"><span id="nowicon"></span><div id="desc">Hava durumu yükleniyor…</div></div>
       <div id="hilo" class="muted">&nbsp;</div>
       <div id="details" class="row"></div>
     </div>
@@ -275,6 +283,14 @@ body.night.awake #wrap{opacity:1}
     return ['cloud', '—'];
   }
 
+  // Rüzgârın estiği yön (meteorolojik: nereden esiyor) → Türk denizcilerinin adları
+  var RUZGARLAR = ['Yıldız', 'Poyraz', 'Gündoğusu', 'Keşişleme', 'Kıble', 'Lodos', 'Günbatısı', 'Karayel'];
+  function ruzgarAdi(der) { return RUZGARLAR[Math.round(((der % 360) + 360) % 360 / 45) % 8]; }
+  function ruzgarOku(der) { // ok, rüzgârın gittiği yönü gösterir
+    var a = (Math.round(der) + 180) % 360;
+    return '<svg class="wd" viewBox="0 0 24 24"><g transform="rotate(' + a + ' 12 12)"><path d="M12 21 V4 M6 10 L12 4 L18 10" fill="none" stroke="#f1ede6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
+  }
+
   function yagis(p) { return (p && p >= 10) ? '%' + p : ''; }
   function saatKisim(s) { return s ? s.substr(11, 5) : '--:--'; }
   function tarihAnahtar(d) { return d.getFullYear() + '-' + iki(d.getMonth() + 1) + '-' + iki(d.getDate()); }
@@ -375,7 +391,8 @@ body.night.awake #wrap{opacity:1}
   function adres() {
     var proto = location.protocol === 'http:' ? 'http:' : 'https:';
     return proto + '//api.open-meteo.com/v1/forecast?latitude=' + LAT + '&longitude=' + LON +
-      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day' +
+      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day' +
+      '&wind_speed_unit=kn' +
       '&hourly=temperature_2m,weather_code,precipitation_probability,is_day' +
       '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset' +
       '&timezone=auto&forecast_days=4';
@@ -431,6 +448,7 @@ body.night.awake #wrap{opacity:1}
     var kb = kodBilgi(c.weather_code, c.is_day);
     $('nowicon').innerHTML = ikon(kb[0]);
     $('temp').innerHTML = yuvarla(c.temperature_2m) + '°';
+    $('feels').innerHTML = yuvarla(c.apparent_temperature) + '°';
     $('desc').innerHTML = kb[1];
 
     // Bugün
@@ -438,10 +456,13 @@ body.night.awake #wrap{opacity:1}
     if (bi < 0) bi = 0;
     $('hilo').innerHTML = 'Bugün en yüksek ' + yuvarla(g.temperature_2m_max[bi]) + '° · en düşük ' + yuvarla(g.temperature_2m_min[bi]) + '°';
     var yp = g.precipitation_probability_max ? g.precipitation_probability_max[bi] : null;
-    $('details').innerHTML =
-      '<div><span>Hissedilen</span><strong class="num">' + yuvarla(c.apparent_temperature) + '°</strong></div>' +
+    var ruzgar = '<div><span>Rüzgâr</span><strong class="num">' +
+      (c.wind_direction_10m !== undefined ? ruzgarOku(c.wind_direction_10m) : '') +
+      yuvarla(c.wind_speed_10m) + ' kn</strong><em>' +
+      (c.wind_direction_10m !== undefined ? ruzgarAdi(c.wind_direction_10m) : '') +
+      (c.wind_gusts_10m !== undefined ? ' · hamle ' + yuvarla(c.wind_gusts_10m) + ' kn' : '') + '</em></div>';
+    $('details').innerHTML = ruzgar +
       '<div><span>Nem</span><strong class="num">%' + yuvarla(c.relative_humidity_2m) + '</strong></div>' +
-      '<div><span>Rüzgâr</span><strong class="num">' + yuvarla(c.wind_speed_10m) + ' km/sa</strong></div>' +
       (yp !== null && yp !== undefined ? '<div><span>Yağış ihtimali</span><strong class="num">%' + yp + '</strong></div>' : '');
     $('sunline').innerHTML = 'Gün doğumu <b class="num">' + saatKisim(g.sunrise[bi]) + '</b> &nbsp;·&nbsp; Gün batımı <b class="num">' + saatKisim(g.sunset[bi]) + '</b>';
 
@@ -494,7 +515,8 @@ body.night.awake #wrap{opacity:1}
       var k = tarihAnahtar(new Date(s.getTime() + n * 86400000 + 3600000));
       g.time.push(k); g.sunrise.push(k + 'T07:18'); g.sunset.push(k + 'T16:38');
     }
-    return { current: { temperature_2m: 14.2, apparent_temperature: 12.6, relative_humidity_2m: 68, weather_code: 2, wind_speed_10m: 14, is_day: 1 },
+    return { current: { temperature_2m: 14.2, apparent_temperature: 12.6, relative_humidity_2m: 68, weather_code: 2,
+        wind_speed_10m: 8, wind_direction_10m: 40, wind_gusts_10m: 15, is_day: 1 },
       hourly: h, daily: g };
   }
 
