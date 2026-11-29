@@ -13,66 +13,67 @@
   Ev ekranı — iPad mini 1 (iOS 9.3, Safari 9) için.
   Kural: CSS değişkeni yok, grid yok, flex'in -webkit- karşılıkları da var.
   Koyu zemin: LCD gece daha az parlasın diye.
+  Boyutlar uzaktan (buzdolabı üstü) okunacak şekilde büyük tutuldu.
 */
 html,body{margin:0;padding:0;height:100%;background:#111214;color:#f1ede6}
 body{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-user-select:none;-webkit-tap-highlight-color:rgba(0,0,0,0);overflow:hidden}
-#wrap{position:absolute;top:0;left:0;right:0;bottom:0;padding:22px 34px 14px;box-sizing:border-box;
+#wrap{position:absolute;top:0;left:0;right:0;bottom:0;padding:18px 30px 12px;box-sizing:border-box;
   display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;
   -webkit-transition:opacity 3s,-webkit-transform 3s;transition:opacity 3s,transform 3s}
 .row{display:-webkit-box;display:-webkit-flex;display:flex}
 .col{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column}
 .num{-webkit-font-feature-settings:"tnum";font-feature-settings:"tnum"}
-.muted{color:#8f8b84}
-.lbl{font-size:14px;color:#8f8b84;margin:0 0 10px;letter-spacing:.2px}
+.muted{color:#9a968f}
+.lbl{font-size:17px;color:#9a968f;margin:0 0 8px;letter-spacing:.2px}
 .ic{display:block}
 
 /* Üst bölüm: saat + şimdiki hava */
 #top{-webkit-box-flex:1;-webkit-flex:1 1 auto;flex:1 1 auto;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
-#clockbox{-webkit-box-flex:1.25;-webkit-flex:1.25 1 0;flex:1.25 1 0;padding-right:24px}
+#clockbox{-webkit-box-flex:1.1;-webkit-flex:1.1 1 0;flex:1.1 1 0;padding-right:22px}
 #time{font-size:184px;font-weight:200;line-height:.92;letter-spacing:-5px;margin-left:-8px}
-#date{font-size:32px;font-weight:300;margin-top:14px}
-#sunline{font-size:17px;margin-top:16px}
+#date{font-size:38px;font-weight:300;margin-top:12px}
+#sunline{font-size:21px;margin-top:12px}
 #sunline b{font-weight:400;color:#f1ede6}
-#cd{margin-top:30px;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
-#cdnum{font-size:62px;font-weight:200;line-height:1;color:#f2b544;margin-right:16px;letter-spacing:-1px}
-#cdnum.kelime{font-size:40px;letter-spacing:0}
-#cdname{font-size:22px;font-weight:400}
-#cdsub{font-size:15px;margin-top:3px}
-#cdnext{font-size:13px;margin-top:10px;color:#6c6964}
-#now{-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;border-left:1px solid rgba(255,255,255,.12);padding-left:32px}
+#cd{margin-top:24px;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
+#cdnum{font-size:76px;font-weight:200;line-height:1;color:#f2b544;margin-right:16px;letter-spacing:-1px}
+#cdnum.kelime{font-size:48px;letter-spacing:0}
+#cdname{font-size:28px;font-weight:400}
+#cdsub{font-size:19px;margin-top:3px}
+#cdnext{font-size:16px;margin-top:8px;color:#7d7a74}
+#now{-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;border-left:1px solid rgba(255,255,255,.12);padding-left:28px}
 /* Sıcaklık ve hissedilen yan yana, aynı boyda */
-.tbox{margin-right:30px}
-.tbox span{display:block;font-size:15px;color:#8f8b84;margin-bottom:2px}
-.tbox strong{display:block;font-size:96px;font-weight:200;line-height:1;letter-spacing:-3px}
-#cond{-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-top:12px}
-#cond .ic{width:58px;height:58px;margin-right:10px}
-#desc{font-size:28px;font-weight:300}
-#hilo{font-size:19px;margin-top:4px}
-#details{margin-top:18px;-webkit-box-align:start;-webkit-align-items:flex-start;align-items:flex-start}
-#details > div{margin-right:28px}
-#details span{display:block;font-size:13px;color:#8f8b84}
-#details strong{display:block;font-size:22px;font-weight:300;margin-top:2px}
-#details em{display:block;font-style:normal;font-size:13px;color:#8f8b84;margin-top:2px}
-.wd{width:20px;height:20px;vertical-align:-2px;margin-right:4px}
+.tbox{margin-right:26px}
+.tbox span{display:block;font-size:19px;color:#9a968f;margin-bottom:2px}
+.tbox strong{display:block;font-size:118px;font-weight:200;line-height:1;letter-spacing:-4px}
+#cond{-webkit-box-align:center;-webkit-align-items:center;align-items:center;margin-top:10px}
+#cond .ic{width:66px;height:66px;margin-right:10px}
+#desc{font-size:33px;font-weight:300}
+#hilo{font-size:22px;margin-top:4px}
+#details{margin-top:16px;-webkit-box-align:start;-webkit-align-items:flex-start;align-items:flex-start}
+#details > div{margin-right:26px}
+#details span{display:block;font-size:16px;color:#9a968f}
+#details strong{display:block;font-size:29px;font-weight:300;margin-top:1px;white-space:nowrap}
+#details em{display:block;font-style:normal;font-size:16px;color:#9a968f;margin-top:2px;white-space:nowrap}
+.wd{width:24px;height:24px;vertical-align:-2px;margin-right:4px}
 
 /* Alt bölüm: saatlik + günlük */
-#bottom{border-top:1px solid rgba(255,255,255,.12);padding-top:18px;margin-top:10px}
-#hours{-webkit-box-flex:1.25;-webkit-flex:1.25 1 0;flex:1.25 1 0;padding-right:24px}
+#bottom{border-top:1px solid rgba(255,255,255,.12);padding-top:14px;margin-top:8px}
+#hours{-webkit-box-flex:1.1;-webkit-flex:1.1 1 0;flex:1.1 1 0;padding-right:22px}
 #hourlist{-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between}
-.h{text-align:center;width:16%}
-.h .t{font-size:16px;color:#8f8b84}
-.h .ic{width:46px;height:46px;margin:6px auto 4px}
-.h .v{font-size:25px;font-weight:300}
-.p{font-size:14px;color:#6fb4ff;height:18px;margin-top:2px}
-#days{-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;border-left:1px solid rgba(255,255,255,.12);padding-left:32px}
-.d{-webkit-box-align:center;-webkit-align-items:center;align-items:center;height:50px}
-.d .n{font-size:20px;font-weight:300;width:120px}
-.d .ic{width:38px;height:38px;margin-right:14px}
-.d .v{font-size:20px;font-weight:300;width:96px}
-.d .v i{font-style:normal;color:#8f8b84}
+.h{text-align:center;width:16.5%}
+.h .t{font-size:20px;color:#9a968f}
+.h .ic{width:52px;height:52px;margin:5px auto 3px}
+.h .v{font-size:32px;font-weight:300}
+.p{font-size:17px;color:#6fb4ff;height:21px;margin-top:1px}
+#days{-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;border-left:1px solid rgba(255,255,255,.12);padding-left:28px}
+.d{-webkit-box-align:center;-webkit-align-items:center;align-items:center;height:56px}
+.d .n{font-size:25px;font-weight:300;width:132px}
+.d .ic{width:46px;height:46px;margin-right:14px}
+.d .v{font-size:25px;font-weight:300;width:118px}
+.d .v i{font-style:normal;color:#9a968f}
 .d .p{height:auto;margin:0}
 
-#foot{font-size:12px;color:#6c6964;margin-top:10px;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between}
+#foot{font-size:14px;color:#7d7a74;margin-top:8px;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between}
 #status{color:#e0a35a}
 
 /* Gece: içerik kısılır, dokununca 1 dakika açılır */
@@ -81,24 +82,34 @@ body.night.awake #wrap{opacity:1}
 
 /* Dikey kullanım */
 @media (orientation:portrait){
-  #wrap{padding:22px 30px 12px}
+  #wrap{padding:18px 26px 10px}
   #top,#bottom{-webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;-webkit-box-align:stretch;-webkit-align-items:stretch;align-items:stretch}
   #clockbox,#hours{padding-right:0}
-  #time{font-size:158px}
-  #date{margin-top:6px}
-  #sunline{margin-top:8px}
-  #cd{margin-top:16px}
+  #time{font-size:132px}
+  #date{font-size:30px;margin-top:2px}
+  #sunline{font-size:19px;margin-top:4px}
+  #cd{margin-top:10px}
   #cdnum{font-size:52px}
-  #cdnext{margin-top:6px}
+  #cdname{font-size:25px}
+  #cdnext{margin-top:3px}
   .tbox strong{font-size:84px}
-  #cond{margin-top:6px}
-  #cond .ic{width:48px;height:48px}
-  #details{margin-top:10px}
-  #bottom{padding-top:12px;margin-top:12px}
-  #now,#days{border-left:0;padding-left:0;border-top:1px solid rgba(255,255,255,.12);padding-top:12px;margin-top:12px}
-  .h .ic{width:40px;height:40px}
-  .d{height:40px}
+  #cond{margin-top:2px}
+  #cond .ic{width:44px;height:44px}
+  #desc{font-size:27px}
+  #hilo{font-size:20px}
+  #details{margin-top:6px}
+  #details strong{font-size:26px}
+  #bottom{padding-top:8px;margin-top:8px}
+  #now,#days{border-left:0;padding-left:0;border-top:1px solid rgba(255,255,255,.12);padding-top:8px;margin-top:8px}
   #now{-webkit-box-flex:0;-webkit-flex:0 0 auto;flex:0 0 auto}
+  .lbl{margin-bottom:4px}
+  .h .t{font-size:18px}
+  .h .ic{width:38px;height:38px;margin:3px auto 2px}
+  .h .v{font-size:27px}
+  .d{height:38px}
+  .d .n{font-size:23px}
+  .d .ic{width:36px;height:36px}
+  .d .v{font-size:23px}
 }
 </style>
 </head>
@@ -208,9 +219,9 @@ body.night.awake #wrap{opacity:1}
     try { Q[k] = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (e) { Q[k] = v; }
   });
   function sayi(v, d) { var n = parseFloat(v); return isNaN(n) ? d : n; }
-  var LAT = sayi(Q.lat, 41.0082);
-  var LON = sayi(Q.lon, 28.9784);
-  var SEHIR = Q.sehir || 'İstanbul';
+  var LAT = sayi(Q.lat, 38.6697);
+  var LON = sayi(Q.lon, 26.7577);
+  var SEHIR = Q.sehir || 'Eski Foça';
   var DEMO = Q.demo === '1';
   var GECE_BAS = 23, GECE_BIT = 7;
   if (Q.gece && /^\d{1,2}-\d{1,2}$/.test(Q.gece)) {
@@ -244,7 +255,7 @@ body.night.awake #wrap{opacity:1}
 
   // Sürüm: her güncellemede hem burası hem surum.txt bir artırılır.
   // Sayfa 5 dk'da bir surum.txt'ye bakar, farklıysa kendini yeniler.
-  var SURUM = '3';
+  var SURUM = '4';
 
   var ONBELLEK = 'evekrani.hava.v1';
   var veri = null, veriZaman = 0, sonSaat = -1, sonDk = -1, sonGun = '', uyanikZaman = 0;
@@ -467,7 +478,7 @@ body.night.awake #wrap{opacity:1}
       (c.wind_gusts_10m !== undefined ? ' · hamle ' + yuvarla(c.wind_gusts_10m) + ' kn' : '') + '</em></div>';
     $('details').innerHTML = ruzgar +
       '<div><span>Nem</span><strong class="num">%' + yuvarla(c.relative_humidity_2m) + '</strong></div>' +
-      (yp !== null && yp !== undefined ? '<div><span>Yağış ihtimali</span><strong class="num">%' + yp + '</strong></div>' : '');
+      (yp !== null && yp !== undefined ? '<div><span>Yağış</span><strong class="num">%' + yp + '</strong></div>' : '');
     $('sunline').innerHTML = 'Gün doğumu <b class="num">' + saatKisim(g.sunrise[bi]) + '</b> &nbsp;·&nbsp; Gün batımı <b class="num">' + saatKisim(g.sunset[bi]) + '</b>';
 
     // Önümüzdeki saatler: şimdiki saatten sonra 3'er saat arayla 6 adım

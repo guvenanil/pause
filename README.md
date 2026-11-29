@@ -4,6 +4,6 @@ Eski bir iPad mini (iOS 9) için ev ekranı: saat, tarih, hava durumu ve en yak�
 
 - Adres: https://guvenanil.github.io/pause/
 - Hava verisi: [Open-Meteo.com](https://open-meteo.com) (CC BY 4.0)
-- Ayarlar adres satırından: `?lat=41.04&lon=29.00&sehir=Kadıköy&gece=23-7` · önizleme için `?demo=1`
+- Ayarlar adres satırından: `?lat=38.67&lon=26.76&sehir=Eski%20Foça&gece=23-7` · önizleme için `?demo=1`
 - Kişisel özel günler: `index.html` içindeki `KISISEL_GUNLER` listesi
 - Güncelleme: `index.html` içindeki `SURUM` ile `surum.txt` birlikte bir artırılır; iPad 5 dk içinde fark edip kendini yeniler.
