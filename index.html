@@ -277,29 +277,40 @@ body.night.awake #wrap{opacity:1}
     ['2028-05-05', 'Kurban Bayramı', 4, true, '🌙']
   ];
   // Yalnızca o gün "Bugün" kutusunda çıkan eğlenceli / uluslararası günler: [ay, gün, ad, emoji]
-  // (emojiler iOS 9'da görünenlerden seçildi)
+  // (emojiler iOS 9'da görünenlerden seçildi; aynı güne birden çok gün yazılabilir, ilkinin emojisi görünür)
   var EGLENCELI_GUNLER = [
-    [1, 21, 'Sarılma Günü', '💛'], [2, 9, 'Dünya Pizza Günü', '🍕'], [2, 13, 'Dünya Radyo Günü', '📻'],
-    [2, 21, 'Dünya Anadili Günü', '💬'], [3, 8, 'Dünya Kadınlar Günü', '💐'], [3, 14, 'Pi Günü', '🔢'],
+    [1, 19, 'Patlamış Mısır Günü', '🎬'], [1, 21, 'Sarılma Günü', '💛'], [1, 29, 'Yapboz Günü', '🎲'],
+    [2, 2, 'Köstebek Günü', '🐹'], [2, 9, 'Dünya Pizza Günü', '🍕'], [2, 11, 'Bilimde Kadınlar Günü', '🔬'],
+    [2, 13, 'Dünya Radyo Günü', '📻'], [2, 21, 'Dünya Anadili Günü', '💬'], [2, 22, 'Japonya Ninja Günü', '👤'],
+    [2, 27, 'Kutup Ayısı Günü', '🐻'], [3, 1, 'İltifat Günü', '🌸'], [3, 3, 'Dünya Yaban Hayatı Günü', '🌿'],
+    [3, 8, 'Dünya Kadınlar Günü', '💐'], [3, 10, 'Mario Günü (MAR10)', '🍄'], [3, 14, 'Pi Günü', '🔢'],
     [3, 14, 'Tıp Bayramı', '💊'], [3, 20, 'Dünya Mutluluk Günü', '😊'], [3, 21, 'Dünya Şiir Günü', '📜'],
     [3, 22, 'Dünya Su Günü', '💧'], [3, 27, 'Dünya Tiyatro Günü', '🎭'], [4, 1, '1 Nisan Şakası', '😜'],
-    [4, 7, 'Dünya Sağlık Günü', '🍏'], [4, 22, 'Dünya Günü', '🌍'], [4, 23, 'Dünya Kitap Günü', '📚'],
-    [4, 29, 'Dünya Dans Günü', '💃'], [4, 30, 'Uluslararası Caz Günü', '🎷'], [5, 20, 'Dünya Arı Günü', '🐝'],
-    [5, 21, 'Uluslararası Çay Günü', '🍵'], [5, 23, 'Dünya Kaplumbağa Günü', '🐢'], [6, 1, 'Dünya Süt Günü', '🍼'],
-    [6, 3, 'Dünya Bisiklet Günü', '🚲'], [6, 5, 'Dünya Çevre Günü', '🌳'], [6, 8, 'Dünya Okyanus Günü', '🌊'],
-    [6, 18, 'Sushi Günü', '🍣'], [6, 21, 'Dünya Müzik Günü', '🎵'], [7, 1, 'Denizcilik ve Kabotaj Bayramı', '⛵'],
-    [7, 7, 'Dünya Çikolata Günü', '🍫'], [7, 17, 'Dünya Emoji Günü', '😀'], [7, 29, 'Dünya Kaplan Günü', '🐯'],
-    [7, 30, 'Dünya Arkadaşlık Günü', '👫'], [8, 8, 'Dünya Kedi Günü', '🐱'], [8, 12, 'Dünya Fil Günü', '🐘'],
-    [8, 13, 'Solaklar Günü', '✋'], [8, 19, 'Dünya Fotoğraf Günü', '📷'], [8, 26, 'Dünya Köpek Günü', '🐶'],
-    [9, 27, 'Dünya Turizm Günü', '✈️'], [10, 1, 'Dünya Kahve Günü', '☕'], [10, 4, 'Hayvanları Koruma Günü', '🐾'],
-    [10, 16, 'Dünya Gıda Günü', '🍞'], [10, 31, 'Cadılar Bayramı', '🎃'], [11, 1, 'Dünya Vegan Günü', '🌱'],
-    [11, 13, 'Dünya İyilik Günü', '💛'], [11, 21, 'Dünya Televizyon Günü', '📺'], [11, 24, 'Öğretmenler Günü', '🍎'],
-    [12, 31, 'Yılbaşı Gecesi', '🎆']
+    [4, 2, 'Çocuk Kitapları Günü', '📖'], [4, 7, 'Dünya Sağlık Günü', '🍏'], [4, 11, 'Evcil Hayvan Günü', '🐕'],
+    [4, 12, 'İnsanlı Uzay Uçuşu Günü', '🚀'], [4, 15, 'Dünya Sanat Günü', '🎨'], [4, 22, 'Dünya Günü', '🌍'],
+    [4, 23, 'Dünya Kitap Günü', '📚'], [4, 25, 'Dünya Penguen Günü', '🐧'], [4, 29, 'Dünya Dans Günü', '💃'],
+    [4, 30, 'Uluslararası Caz Günü', '🎷'], [5, 4, 'Star Wars Günü', '🌌'], [5, 20, 'Dünya Arı Günü', '🐝'],
+    [5, 21, 'Yoda Gibi Konuşma Günü', '👽'], [5, 21, 'Uluslararası Çay Günü', '🍵'], [5, 23, 'Dünya Kaplumbağa Günü', '🐢'],
+    [5, 25, 'Havlu Günü', '🛁'], [6, 1, 'Dünya Süt Günü', '🍼'], [6, 3, 'Dünya Bisiklet Günü', '🚲'],
+    [6, 5, 'Dünya Çevre Günü', '🌳'], [6, 8, 'Dünya Okyanus Günü', '🌊'], [6, 18, 'Sushi Günü', '🍣'],
+    [6, 21, 'Dünya Müzik Günü', '🎵'], [6, 30, 'Asteroit Günü', '🌠'], [7, 1, 'Denizcilik ve Kabotaj Bayramı', '⛵'],
+    [7, 1, 'Dünya Şaka Günü', '😂'], [7, 2, 'Dünya UFO Günü', '👾'], [7, 2, 'Unuttum Günü', '🙈'],
+    [7, 6, 'Öpücük Günü', '💋'], [7, 7, 'Dünya Çikolata Günü', '🍫'], [7, 16, 'Dünya Yılan Günü', '🐍'],
+    [7, 17, 'Dünya Emoji Günü', '😀'], [7, 20, 'Ay Günü', '🌕'], [7, 20, 'Dünya Satranç Günü', '♟'],
+    [7, 29, 'Dünya Kaplan Günü', '🐯'], [7, 30, 'Dünya Arkadaşlık Günü', '👫'], [8, 8, 'Dünya Kedi Günü', '🐱'],
+    [8, 9, 'Kitap Sevenler Günü', '📕'], [8, 12, 'Dünya Fil Günü', '🐘'], [8, 13, 'Solaklar Günü', '✋'],
+    [8, 19, 'Dünya Fotoğraf Günü', '📷'], [8, 26, 'Dünya Köpek Günü', '🐶'], [9, 19, 'Korsan Gibi Konuşma Günü', '⚓'],
+    [9, 21, 'Dünya Barış Günü', '✌️'], [9, 22, 'Hobbit Günü', '💍'], [9, 27, 'Dünya Turizm Günü', '✈️'],
+    [10, 1, 'Dünya Kahve Günü', '☕'], [10, 4, 'Hayvanları Koruma Günü', '🐾'], [10, 16, 'Dünya Gıda Günü', '🍞'],
+    [10, 31, 'Cadılar Bayramı', '🎃'], [11, 1, 'Dünya Vegan Günü', '🌱'], [11, 13, 'Dünya İyilik Günü', '💛'],
+    [11, 21, 'Dünya Merhaba Günü', '👋'], [11, 21, 'Dünya Televizyon Günü', '📺'], [11, 24, 'Öğretmenler Günü', '🍎'],
+    [12, 4, 'Kurabiye Günü', '🍪'], [12, 5, 'Dünya Ninja Günü', '👤'], [12, 9, 'Lama Günü', '🐑'],
+    [12, 11, 'Dünya Dağ Günü', '🗻'], [12, 31, 'Yılbaşı Gecesi', '🎆']
   ];
 
   // Sürüm: her güncellemede hem burası hem surum.txt bir artırılır.
   // Sayfa 5 dk'da bir surum.txt'ye bakar, farklıysa kendini yeniler.
-  var SURUM = '7';
+  var SURUM = '8';
 
   var ONBELLEK = 'evekrani.hava.v1';
   var veri = null, veriZaman = 0, sonSaat = -1, sonDk = -1, sonGun = '', uyanikZaman = 0;
