@@ -29,7 +29,8 @@ body{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;-webk
 .hat{border-top:1px solid rgba(255,255,255,.12)}
 
 #main{-webkit-box-flex:1;-webkit-flex:1 1 auto;flex:1 1 auto;min-height:0}
-#left{-webkit-box-flex:1.1;-webkit-flex:1.1 1 0;flex:1.1 1 0;padding-right:24px;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between}
+#left{-webkit-box-flex:1.1;-webkit-flex:1.1 1 0;flex:1.1 1 0;padding-right:24px}
+#cdbox{margin-top:20px}
 #right{-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;border-left:1px solid rgba(255,255,255,.12);padding-left:28px;-webkit-box-pack:justify;-webkit-justify-content:space-between;justify-content:space-between}
 
 /* Saat */
@@ -40,7 +41,7 @@ body{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;-webk
 
 /* Bugün kutusu + geri sayım listesi */
 #today{padding-top:14px;-webkit-box-align:center;-webkit-align-items:center;align-items:center}
-#todayemo{font-size:44px;line-height:1;margin-right:14px;width:56px;text-align:center}
+#todayemo{font-size:60px;line-height:1;margin-right:14px;width:72px;text-align:center}
 #todaytxt span{display:block;font-size:16px;color:#9a968f}
 #todaytxt strong{display:block;font-size:28px;font-weight:400;line-height:1.15}
 #yilbar{height:6px;width:220px;background:rgba(255,255,255,.13);border-radius:3px;overflow:hidden;margin-top:7px}
@@ -60,7 +61,7 @@ body{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;-webk
 .cd{-webkit-box-align:center;-webkit-align-items:center;align-items:center;height:60px}
 .cd .k{font-size:46px;font-weight:200;color:#f2b544;width:106px;line-height:1;letter-spacing:-1px}
 .cd .k.kelime{font-size:27px;letter-spacing:0}
-.cd .e{font-size:26px;width:38px;margin-right:8px;text-align:center}
+.cd .e{font-size:36px;line-height:1;width:48px;margin-right:10px;text-align:center}
 .cd .a{font-size:24px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cd .col{min-width:0;-webkit-box-flex:1;-webkit-flex:1 1 0;flex:1 1 0;overflow:hidden}
 .cd .s{font-size:16px;color:#9a968f;margin-top:2px}
@@ -115,7 +116,9 @@ body.night.awake #wrap{opacity:1}
   #date{font-size:30px;margin-top:2px}
   #sunline{font-size:19px;margin-top:4px}
   #today{padding-top:8px}
-  #todayemo{font-size:34px;width:44px}
+  #todayemo{font-size:46px;width:56px}
+  .cd .e{font-size:30px;width:40px}
+  #cdbox{margin-top:8px}
   #todaytxt strong{font-size:24px}
   #cdpin{margin-top:4px}
   .cd{height:46px}
@@ -322,7 +325,7 @@ body.night.awake #wrap{opacity:1}
 
   // Sürüm: her güncellemede hem burası hem surum.txt bir artırılır.
   // Sayfa 5 dk'da bir surum.txt'ye bakar, farklıysa kendini yeniler.
-  var SURUM = '9';
+  var SURUM = '10';
 
   var ONBELLEK = 'evekrani.hava.v1';
   var veri = null, veriZaman = 0, sonSaat = -1, sonDk = -1, sonGun = '', uyanikZaman = 0;
@@ -431,6 +434,15 @@ body.night.awake #wrap{opacity:1}
     return l;
   }
 
+  // Yatayda liste, sol sütunda saatin altında kalan bütün yeri doldurur
+  function listeBoyu() {
+    var l = $('cdlist');
+    if (window.innerWidth <= window.innerHeight) { l.style.height = ''; solmaKontrol(); return; }
+    var h = Math.floor($('main').getBoundingClientRect().bottom - l.getBoundingClientRect().top - 4);
+    l.style.height = Math.max(h, 120) + 'px';
+    solmaKontrol();
+  }
+
   function solmaKontrol() {
     var l = $('cdlist');
     $('cdwrap').className = ((l.scrollTop >= l.scrollHeight - l.clientHeight - 2) ? 'sonda' : '') + (l.scrollTop > 4 ? ' kayik' : '');
@@ -484,7 +496,7 @@ body.night.awake #wrap{opacity:1}
     var sira = ileri.filter(function (e) { return !e.ust && e.fark < 365; });
     $('cdlist').innerHTML = sira.map(cdSatir).join('');
     $('cdlist').scrollTop = 0;
-    solmaKontrol();
+    listeBoyu();
   }
 
   // Ekranda iz kalmasın diye içerik ara ara birkaç piksel kayar
@@ -670,6 +682,9 @@ body.night.awake #wrap{opacity:1}
   var pasifDestek = false;
   try { window.addEventListener('test', null, Object.defineProperty({}, 'passive', { get: function () { pasifDestek = true; } })); } catch (e) {}
   document.addEventListener('touchmove', function (e) { if (!listeIcinde(e.target)) e.preventDefault(); }, pasifDestek ? { passive: false } : false);
+
+  window.addEventListener('resize', listeBoyu, false);
+  window.addEventListener('orientationchange', function () { setTimeout(listeBoyu, 300); }, false);
 
   var cdl = $('cdlist'), donus = null;
   // iOS'ta liste ucundayken tüm sayfanın esnemesini önleyen bilinen yöntem
