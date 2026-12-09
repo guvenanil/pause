@@ -45,7 +45,18 @@ body{font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;-webk
 #todaytxt strong{display:block;font-size:28px;font-weight:400;line-height:1.15}
 #yilbar{height:6px;width:220px;background:rgba(255,255,255,.13);border-radius:3px;overflow:hidden;margin-top:7px}
 #yilbar i{display:block;height:100%;background:#f2b544}
-#cdlist{margin-top:10px}
+#cdpin{margin-top:10px}
+/* Kaydırılabilir liste: 4 satır görünür, altta solma devamı olduğunu gösterir */
+#cdwrap{position:relative}
+#cdlist{height:240px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+#cdwrap:after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;pointer-events:none;
+  background:-webkit-linear-gradient(top,rgba(17,18,20,0),#111214);background:linear-gradient(to bottom,rgba(17,18,20,0),#111214);
+  -webkit-transition:opacity .3s;transition:opacity .3s}
+#cdwrap.sonda:after{opacity:0}
+#cdwrap:before{content:"";position:absolute;left:0;right:0;top:0;height:20px;pointer-events:none;z-index:1;opacity:0;
+  background:-webkit-linear-gradient(bottom,rgba(17,18,20,0),#111214);background:linear-gradient(to top,rgba(17,18,20,0),#111214);
+  -webkit-transition:opacity .3s;transition:opacity .3s}
+#cdwrap.kayik:before{opacity:1}
 .cd{-webkit-box-align:center;-webkit-align-items:center;align-items:center;height:60px}
 .cd .k{font-size:46px;font-weight:200;color:#f2b544;width:106px;line-height:1;letter-spacing:-1px}
 .cd .k.kelime{font-size:27px;letter-spacing:0}
@@ -106,12 +117,12 @@ body.night.awake #wrap{opacity:1}
   #today{padding-top:8px}
   #todayemo{font-size:34px;width:44px}
   #todaytxt strong{font-size:24px}
-  #cdlist{margin-top:4px}
+  #cdpin{margin-top:4px}
   .cd{height:46px}
   .cd .k{font-size:36px;width:82px}
   .cd .a{font-size:21px}
   .cd .s{font-size:14px}
-  .cd:nth-child(n+3){display:none}
+  #cdlist{height:46px}
   .tbox strong{font-size:84px}
   #cond{margin-top:2px}
   #cond .ic{width:44px;height:44px}
@@ -188,7 +199,8 @@ body.night.awake #wrap{opacity:1}
       </div>
       <div id="cdbox" class="hat">
         <div id="today" class="row"><div id="todayemo"></div><div id="todaytxt"></div></div>
-        <div id="cdlist"></div>
+        <div id="cdpin"></div>
+        <div id="cdwrap"><div id="cdlist"></div></div>
       </div>
     </div>
     <div id="right" class="col">
@@ -310,7 +322,7 @@ body.night.awake #wrap{opacity:1}
 
   // Sürüm: her güncellemede hem burası hem surum.txt bir artırılır.
   // Sayfa 5 dk'da bir surum.txt'ye bakar, farklıysa kendini yeniler.
-  var SURUM = '8';
+  var SURUM = '9';
 
   var ONBELLEK = 'evekrani.hava.v1';
   var veri = null, veriZaman = 0, sonSaat = -1, sonDk = -1, sonGun = '', uyanikZaman = 0;
@@ -419,6 +431,11 @@ body.night.awake #wrap{opacity:1}
     return l;
   }
 
+  function solmaKontrol() {
+    var l = $('cdlist');
+    $('cdwrap').className = ((l.scrollTop >= l.scrollHeight - l.clientHeight - 2) ? 'sonda' : '') + (l.scrollTop > 4 ? ' kayik' : '');
+  }
+
   function cdSatir(e) {
     var k, kc = 'k num', s;
     var not = e.tahmini ? ' · tahmini' : '';
@@ -456,14 +473,18 @@ body.night.awake #wrap{opacity:1}
         '<div id="yilbar"><i style="width:' + yuzde + '%"></i></div>';
     }
 
-    // Geri sayım: "hep üstte" olanlar önce, sonra en yakın 3 gün
+    // Geri sayım: "hep üstte" olanlar sabit, altında kaydırılabilir liste
     var ileri = hepsi.filter(function (e) { return e.fark >= 1; }).sort(function (a, b) { return a.fark - b.fark; });
     var ustler = [], goruldu = {};
     hepsi.filter(function (e) { return e.ust && e.fark >= 0; })
       .sort(function (a, b) { return a.fark - b.fark; })
       .forEach(function (e) { if (!goruldu[e.ad]) { goruldu[e.ad] = 1; ustler.push(e); } });
-    var liste = ustler.concat(ileri.filter(function (e) { return !e.ust; }).slice(0, Math.max(0, 4 - ustler.length)));
-    $('cdlist').innerHTML = liste.map(cdSatir).join('');
+    $('cdpin').innerHTML = ustler.map(cdSatir).join('');
+    // Kaydırılabilir kısım: önümüzdeki 12 ayın bütün günleri
+    var sira = ileri.filter(function (e) { return !e.ust && e.fark < 365; });
+    $('cdlist').innerHTML = sira.map(cdSatir).join('');
+    $('cdlist').scrollTop = 0;
+    solmaKontrol();
   }
 
   // Ekranda iz kalmasın diye içerik ara ara birkaç piksel kayar
@@ -637,7 +658,34 @@ body.night.awake #wrap{opacity:1}
     }
     if (Date.now() - veriZaman > 5 * 60000) yukle();
   }, false);
-  document.addEventListener('touchmove', function (e) { e.preventDefault(); }, false);
+  // Sayfa kaymasın; yalnızca geri sayım listesi parmakla kaydırılabilsin
+  function listeIcinde(n) {
+    while (n && n !== document.body) {
+      if (n.id === 'cdlist') return n.scrollHeight > n.clientHeight;
+      n = n.parentNode;
+    }
+    return false;
+  }
+  // Yeni tarayıcılar belge düzeyindeki touchmove'u varsayılan olarak "pasif" sayar; iOS 9 bu ayarı bilmez
+  var pasifDestek = false;
+  try { window.addEventListener('test', null, Object.defineProperty({}, 'passive', { get: function () { pasifDestek = true; } })); } catch (e) {}
+  document.addEventListener('touchmove', function (e) { if (!listeIcinde(e.target)) e.preventDefault(); }, pasifDestek ? { passive: false } : false);
+
+  var cdl = $('cdlist'), donus = null;
+  // iOS'ta liste ucundayken tüm sayfanın esnemesini önleyen bilinen yöntem
+  cdl.addEventListener('touchstart', function () {
+    var m = cdl.scrollHeight - cdl.clientHeight;
+    if (m > 0) {
+      if (cdl.scrollTop <= 0) cdl.scrollTop = 1;
+      else if (cdl.scrollTop >= m) cdl.scrollTop = m - 1;
+    }
+  }, false);
+  // Kaydırınca solmayı güncelle; 30 sn dokunulmazsa en başa dön
+  cdl.addEventListener('scroll', function () {
+    solmaKontrol();
+    clearTimeout(donus);
+    donus = setTimeout(function () { cdl.scrollTop = 0; solmaKontrol(); }, 30000);
+  }, false);
 
   tik();
   setInterval(tik, 1000);
